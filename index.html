@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es" class="antialiased">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OneSignal Test Lab</title>
+
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- OneSignal SDK -->
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+</head>
+
+<body
+    class="bg-slate-50 text-slate-900 font-sans min-h-screen flex flex-col items-center justify-center p-4 selection:bg-brand-500 selection:text-white"
+    x-data="notificationApp">
+
+    <main
+        class="w-full max-w-2xl bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100 ring-1 ring-slate-900/5">
+
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-slate-900 to-slate-800 p-8 text-white relative overflow-hidden">
+            <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-brand-500 rounded-full opacity-20 blur-xl">
+            </div>
+            <div class="absolute bottom-0 left-0 -mb-4 -ml-4 w-32 h-32 bg-purple-500 rounded-full opacity-20 blur-xl">
+            </div>
+
+            <div class="relative z-10 flex items-center gap-4">
+                <div class="bg-white/10 p-3 rounded-lg backdrop-blur-sm border border-white/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-brand-500" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">OneSignal Tester</h1>
+                    <p class="text-slate-400 text-sm">Validación de Notificaciones Push</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuration Warning -->
+        <div x-show="appId === '4fdf5d57-3b42-4695-ae5d-9b7c4b4e40a8'"
+            class="bg-amber-50 border-l-4 border-amber-500 p-4 m-6 mb-0 rounded-r-lg flex items-start gap-3">
+            <svg class="h-6 w-6 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <div>
+                <h3 class="font-semibold text-amber-800">Configuración Pendiente</h3>
+                <p class="text-amber-700 text-sm mt-1">
+                    Debes editar <code
+                        class="bg-amber-100 px-1 py-0.5 rounded border border-amber-200 text-amber-900 font-mono text-xs">index.html</code>
+                    y reemplazar <span class="font-bold">4fdf5d57-3b42-4695-ae5d-9b7c4b4e40a8</span> con tu ID real de
+                    App de
+                    OneSignal.
+                </p>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="p-8 space-y-8">
+
+            <!-- Subscription Status Card -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Status -->
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-2">Estado de Suscripción
+                        </h2>
+                        <div class="flex items-center gap-2">
+                            <span class="relative flex h-3 w-3">
+                                <span x-show="isSubscribed"
+                                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span :class="isSubscribed ? 'bg-emerald-500' : 'bg-rose-500'"
+                                    class="relative inline-flex rounded-full h-3 w-3"></span>
+                            </span>
+                            <span x-text="isSubscribed ? 'Suscrito' : 'No Suscrito'"
+                                :class="isSubscribed ? 'text-emerald-700' : 'text-rose-700'"
+                                class="text-lg font-bold"></span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-slate-200">
+                        <div class="text-xs text-slate-400 mb-1">OneSignal User ID</div>
+                        <code
+                            class="text-xs bg-white border border-slate-200 rounded px-2 py-1 block w-full overflow-hidden text-ellipsis font-mono text-slate-600 select-all"
+                            x-text="userId || 'No disponible'"></code>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex flex-col gap-3 justify-center">
+                    <button @click="subscribe" x-show="!isSubscribed" :disabled="!oneSignalLoaded"
+                        class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-brand-600 hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm shadow-brand-500/30 hover:shadow-brand-500/50">
+                        <span class="flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                            </svg>
+                            Activar Notificaciones
+                        </span>
+                    </button>
+
+                    <button @click="unsubscribe" x-show="isSubscribed" :disabled="!oneSignalLoaded"
+                        class="w-full flex justify-center py-3 px-4 border border-slate-300 text-sm font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-500 transition-all">
+                        Desactivar
+                    </button>
+
+                    <button @click="sendSelfTest" x-show="isSubscribed"
+                        class="text-xs text-brand-600 hover:text-brand-800 underline mt-2 text-center">
+                        Simular notificación local (log)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Permission State -->
+            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-slate-600">Permiso del Navegador:</span>
+                    <span x-text="permissionState"
+                        class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-200 text-slate-800 capitalize">Loading...</span>
+                </div>
+            </div>
+
+            <!-- Console Log -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Event Log</h3>
+                    <button @click="clearLogs" class="text-xs text-slate-400 hover:text-slate-600">Limpiar</button>
+                </div>
+                <div
+                    class="bg-slate-900 rounded-lg p-4 h-48 overflow-y-auto font-mono text-xs shadow-inner custom-scrollbar ring-1 ring-inset ring-slate-800/50">
+                    <template x-for="(log, index) in logs" :key="index">
+                        <div class="mb-1.5 border-l-2 pl-2" :class="{
+                                'border-emerald-500 text-emerald-400': log.type === 'success',
+                                'border-amber-500 text-amber-400': log.type === 'warn',
+                                'border-rose-500 text-rose-400': log.type === 'error',
+                                'border-slate-600 text-slate-300': log.type === 'info'
+                             }">
+                            <span x-text="log.timestamp" class="text-slate-500 mr-2 opacity-50"></span>
+                            <span x-text="log.message"></span>
+                        </div>
+                    </template>
+                    <div x-show="logs.length === 0" class="text-slate-600 italic text-center mt-12">
+                        Esperando eventos...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="bg-slate-50 border-t border-slate-200 px-8 py-4 text-center">
+            <p class="text-xs text-slate-400">
+                Asegúrate de ejecutar esto en <span class="font-mono text-slate-500">localhost</span> o <span
+                    class="font-mono text-slate-500">https</span>.
+            </p>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('notificationApp', () => ({
+                appId: '4fdf5d57-3b42-4695-ae5d-9b7c4b4e40a8', // <-- USER MUST CHANGE THIS
+                oneSignalLoaded: false,
+                isSubscribed: false,
+                userId: null,
+                permissionState: 'default',
+                logs: [],
+
+                init() {
+                    this.log('Iniciando Alpine App...', 'info');
+
+                    window.OneSignalDeferred = window.OneSignalDeferred || [];
+
+                    OneSignalDeferred.push(async (OneSignal) => {
+                        this.log('Inicializando OneSignal SDK...', 'info');
+
+                        try {
+                            await OneSignal.init({
+                                appId: this.appId,
+                                // safari_web_id: "your_safari_web_id",
+                                allowLocalhostAsSecureOrigin: true,
+                                notifyButton: {
+                                    enable: false, // We use custom buttons
+                                },
+                            });
+
+                            this.oneSignalLoaded = true;
+                            this.log('OneSignal Initialized Correctly', 'success');
+
+                            // Events
+                            OneSignal.User.PushSubscription.addEventListener("change", this.onSubscriptionChange.bind(this));
+
+                            // Check initial state
+                            await this.checkState(OneSignal);
+
+                        } catch (error) {
+                            this.log('Error initializing: ' + error.message, 'error');
+                        }
+                    });
+                },
+
+                async checkState(OneSignal) {
+                    this.isSubscribed = OneSignal.User.PushSubscription.optedIn;
+                    this.userId = OneSignal.User.PushSubscription.id;
+                    this.permissionState = Notification.permission;
+
+                    this.log(`Estado Actual: ${this.isSubscribed ? 'SUSCRITO' : 'NO SUSCRITO'}`, 'info');
+                    if (this.userId) this.log(`User ID: ${this.userId}`, 'info');
+                },
+
+                onSubscriptionChange(event) {
+                    this.log(`Subscription Change: ${event.current.optedIn ? 'Opted In' : 'Opted Out'}`, event.current.optedIn ? 'success' : 'warn');
+                    this.isSubscribed = event.current.optedIn;
+                    this.userId = event.current.id;
+                    this.permissionState = Notification.permission;
+                },
+
+                async subscribe() {
+                    if (!this.oneSignalLoaded) return;
+                    this.log('Solicitando permiso...', 'info');
+                    try {
+                        await OneSignal.User.PushSubscription.optIn();
+                        // State update handled by event listener
+                    } catch (e) {
+                        this.log('Error subscribing: ' + e, 'error');
+                    }
+                },
+
+                async unsubscribe() {
+                    if (!this.oneSignalLoaded) return;
+                    this.log('Cancelando suscripción...', 'warn');
+                    try {
+                        await OneSignal.User.PushSubscription.optOut();
+                        // State update handled by event listener
+                    } catch (e) {
+                        this.log('Error unsubscribing: ' + e, 'error');
+                    }
+                },
+
+                sendSelfTest() {
+                    this.log('SImulación: Para probar una notificación real, ve al dashboard de OneSignal > Messages > New Push', 'info');
+                },
+
+                log(message, type = 'info') {
+                    const time = new Date().toLocaleTimeString();
+                    this.logs.unshift({ message, type, timestamp: time });
+                },
+
+                clearLogs() {
+                    this.logs = [];
+                }
+            }))
+        })
+    </script>
+
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.5);
+            border-radius: 4px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(71, 85, 105, 0.8);
+        }
+    </style>
+</body>
+
+</html>
